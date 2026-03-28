@@ -20,7 +20,7 @@ class SplashActivity : AppCompatActivity() {
 
         // 1 second delay
         Handler(Looper.getMainLooper()).postDelayed({
-            startActivity(Intent(this, MainActivity::class.java))
+            startActivity(Intent(this, SubscriptionActivity::class.java))
             finish()
         }, 1000)
     }

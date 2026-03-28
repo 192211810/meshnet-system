@@ -39,22 +39,80 @@ class InboxFragment : Fragment(R.layout.fragment_inbox) {
 
             combine(
                 msgRepo.observeInbox(),
+                msgRepo.observeOutbox(),
                 peerRepo.observePeers()
-            ) { messages, peers ->
+            ) { messages, outbox, peers ->
 
                 val peerMap = peers.associateBy { it.deviceId }
 
-                Pair(messages, peerMap)
+                Triple(messages, outbox, peerMap)
             }
-                .collect { pair ->
+                .collect { triple ->
 
-                    val messages = pair.first
-                    val peerMap = pair.second
+                    val messages = triple.first
+                    val outbox = triple.second
+                    val peerMap = triple.third
 
                     adapter.submitData(messages, peerMap)
 
                     tvEmpty.visibility =
                         if (messages.isEmpty()) View.VISIBLE else View.GONE
+
+                    val combined = mutableListOf<com.simats.meshnetdisaster.network.BridgeMessage>()
+
+                    val mappedInbox = messages.map {
+                        val statusStr = when(it.status) {
+                            1 -> "SENT"
+                            2 -> "DELIVERED"
+                            3 -> "FAILED"
+                            else -> "QUEUED"
+                        }
+                        com.simats.meshnetdisaster.network.BridgeMessage(
+                            messageId = it.messageId,
+                            senderNodeId = it.senderNodeId,
+                            receiverNodeId = it.receiverNodeId,
+                            type = it.type,
+                            body = it.body,
+                            direction = "IN",
+                            status = statusStr,
+                            ttl = it.ttl,
+                            hopCount = it.hopCount,
+                            createdAt = it.createdAt,
+                            updatedAt = it.updatedAt
+                        )
+                    }
+
+                    val mappedOutbox = outbox.map {
+                        val statusStr = when(it.status) {
+                            1 -> "SENT"
+                            2 -> "DELIVERED"
+                            3 -> "FAILED"
+                            else -> "QUEUED"
+                        }
+                        com.simats.meshnetdisaster.network.BridgeMessage(
+                            messageId = it.messageId,
+                            senderNodeId = it.senderNodeId,
+                            receiverNodeId = it.receiverNodeId,
+                            type = it.type,
+                            body = it.body,
+                            direction = "OUT",
+                            status = statusStr,
+                            ttl = it.ttl,
+                            hopCount = it.hopCount,
+                            createdAt = it.createdAt,
+                            updatedAt = it.updatedAt
+                        )
+                    }
+
+                    combined.addAll(mappedInbox)
+                    combined.addAll(mappedOutbox)
+
+                    val uniqueMessages = combined.distinctBy { it.messageId }
+
+                    android.util.Log.d("InboxFragment", "Uploading combined messages to backend: total=${uniqueMessages.size} inbox=${mappedInbox.size} outbox=${mappedOutbox.size}")
+                    viewLifecycleOwner.lifecycleScope.launch {
+                        com.simats.meshnetdisaster.network.BackendBridgeClient.uploadMessages(uniqueMessages)
+                    }
                 }
         }
     }

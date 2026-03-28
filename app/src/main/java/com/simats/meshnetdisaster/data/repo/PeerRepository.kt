@@ -22,9 +22,13 @@ class PeerRepository(
         peerDao.setConnected(deviceId = deviceId, connected = connected)
     }
 
+    suspend fun clearConnectedFlags() = peerDao.clearConnectedFlags()
+
     suspend fun touch(deviceId: String) {
         peerDao.touch(deviceId = deviceId)
     }
+
+    suspend fun getLatestPeer(): PeerEntity? = peerDao.getLatestPeer()
 
     suspend fun clearAll() = peerDao.clearAll()
 }

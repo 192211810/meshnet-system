@@ -26,22 +26,26 @@ class ChatAdapter : ListAdapter<MessageEntity, ChatAdapter.VH>(DIFF) {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
 
-        private val root: ConstraintLayout = view as ConstraintLayout
         private val bubble: MaterialCardView = view.findViewById(R.id.bubble)
         private val tvMeta: TextView = view.findViewById(R.id.tvMeta)
         private val tvBody: TextView = view.findViewById(R.id.tvBody)
         private val tvTime: TextView = view.findViewById(R.id.tvTime)
 
         fun bind(m: MessageEntity) {
-            tvMeta.text = "${m.direction} • ${m.senderNodeId}"
-            tvBody.text = m.body
+            val typeLabel = if (m.type == "SOS") "SOS" else "CHAT"
+            tvMeta.text = "$typeLabel • ${m.direction} • ${m.senderNodeId}"
+
+            tvBody.text = if (m.type == "SOS") {
+                "🆘 ${m.body}"
+            } else {
+                m.body
+            }
 
             val now = System.currentTimeMillis()
             tvTime.text = DateUtils.getRelativeTimeSpanString(
                 m.createdAt, now, DateUtils.MINUTE_IN_MILLIS
             ).toString()
 
-            // Align bubble: OUT on right, IN on left
             val params = bubble.layoutParams as ConstraintLayout.LayoutParams
             if (m.direction == "OUT") {
                 params.startToStart = ConstraintLayout.LayoutParams.UNSET
@@ -57,7 +61,7 @@ class ChatAdapter : ListAdapter<MessageEntity, ChatAdapter.VH>(DIFF) {
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<MessageEntity>() {
             override fun areItemsTheSame(oldItem: MessageEntity, newItem: MessageEntity): Boolean =
-                oldItem.messageId == newItem.messageId
+                oldItem.id == newItem.id
 
             override fun areContentsTheSame(oldItem: MessageEntity, newItem: MessageEntity): Boolean =
                 oldItem == newItem

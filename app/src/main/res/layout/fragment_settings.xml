@@ -11,7 +11,6 @@
         android:layout_height="wrap_content"
         android:paddingBottom="32dp">
 
-        <!-- Header -->
         <TextView
             android:id="@+id/tvSettingsTitle"
             android:layout_width="wrap_content"
@@ -25,7 +24,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Profile Card -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardProfile"
             android:layout_width="match_parent"
@@ -35,7 +33,7 @@
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="16dp"
             app:cardElevation="2dp"
-            app:layout_constraintTop_toBottomOf="@+id/tvSettingsTitle"
+            app:layout_constraintTop_toBottomOf="@id/tvSettingsTitle"
             app:strokeWidth="0dp">
 
             <androidx.constraintlayout.widget.ConstraintLayout
@@ -52,7 +50,6 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <!-- SAVE BUTTON -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEditProfile"
                     android:layout_width="wrap_content"
@@ -66,20 +63,19 @@
                     android:textColor="@color/md_red"
                     app:backgroundTint="@android:color/transparent"
                     app:cornerRadius="12dp"
-                    app:rippleColor="#22FF0000"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@+id/profileAvatar" />
+                    app:layout_constraintTop_toTopOf="@id/profileAvatar"
+                    app:rippleColor="#22FF0000" />
 
-                <!-- DISPLAY NAME -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilDisplayName"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:hint="Display name"
-                    app:layout_constraintStart_toEndOf="@+id/profileAvatar"
-                    app:layout_constraintTop_toTopOf="@+id/profileAvatar"
-                    app:layout_constraintEnd_toStartOf="@+id/btnEditProfile">
+                    app:layout_constraintEnd_toStartOf="@id/btnEditProfile"
+                    app:layout_constraintStart_toEndOf="@id/profileAvatar"
+                    app:layout_constraintTop_toTopOf="@id/profileAvatar">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etDisplayName"
@@ -88,7 +84,6 @@
                         android:inputType="textPersonName" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- NODE ID -->
                 <TextView
                     android:id="@+id/tvNodeId"
                     android:layout_width="0dp"
@@ -97,11 +92,10 @@
                     android:text="Node: —"
                     android:textColor="#757575"
                     android:textSize="14sp"
-                    app:layout_constraintStart_toStartOf="@+id/tilDisplayName"
-                    app:layout_constraintTop_toBottomOf="@+id/tilDisplayName"
-                    app:layout_constraintEnd_toEndOf="@+id/tilDisplayName" />
+                    app:layout_constraintEnd_toEndOf="@id/tilDisplayName"
+                    app:layout_constraintStart_toStartOf="@id/tilDisplayName"
+                    app:layout_constraintTop_toBottomOf="@id/tilDisplayName" />
 
-                <!-- ROLE -->
                 <TextView
                     android:id="@+id/tvRoleLabel"
                     android:layout_width="wrap_content"
@@ -111,8 +105,8 @@
                     android:textColor="@color/black"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@+id/tilDisplayName"
-                    app:layout_constraintTop_toBottomOf="@+id/tvNodeId" />
+                    app:layout_constraintStart_toStartOf="@id/tilDisplayName"
+                    app:layout_constraintTop_toBottomOf="@id/tvNodeId" />
 
                 <RadioGroup
                     android:id="@+id/rgRole"
@@ -120,50 +114,38 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:orientation="horizontal"
-                    app:layout_constraintStart_toStartOf="@+id/tilDisplayName"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tvRoleLabel">
+                    app:layout_constraintStart_toStartOf="@id/tilDisplayName"
+                    app:layout_constraintTop_toBottomOf="@id/tvRoleLabel">
 
                     <RadioButton
                         android:id="@+id/rbCivilian"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Civilian"
-                        android:singleLine="true" />
+                        android:singleLine="true"
+                        android:text="Civilian" />
 
                     <RadioButton
                         android:id="@+id/rbRescuer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Rescuer"
-                        android:singleLine="true" />
+                        android:singleLine="true"
+                        android:text="Rescuer" />
 
                     <RadioButton
                         android:id="@+id/rbOfficer"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Officer"
-                        android:singleLine="true" />
+                        android:singleLine="true"
+                        android:text="Officer" />
                 </RadioGroup>
-
-                <!-- Divider inside card -->
-                <View
-                    android:id="@+id/dividerProfile"
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="12dp"
-                    android:background="#EEEEEE"
-                    app:layout_constraintStart_toStartOf="@+id/tilDisplayName"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/rgRole" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Network Section -->
         <TextView
             android:id="@+id/tvNetworkLabel"
             android:layout_width="wrap_content"
@@ -175,7 +157,7 @@
             android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/cardProfile" />
+            app:layout_constraintTop_toBottomOf="@id/cardProfile" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardNetwork"
@@ -185,7 +167,7 @@
             android:layout_marginTop="8dp"
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="16dp"
-            app:layout_constraintTop_toBottomOf="@+id/tvNetworkLabel"
+            app:layout_constraintTop_toBottomOf="@id/tvNetworkLabel"
             app:strokeWidth="0dp">
 
             <LinearLayout
@@ -196,49 +178,34 @@
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="64dp"
+                    android:layout_height="72dp"
                     android:paddingHorizontal="12dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="Auto-Connect to Mesh"
-                        android:textColor="@color/black"
-                        android:textSize="16sp"
+                        android:orientation="vertical"
+                        android:gravity="center_vertical"
                         app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/switchBackgroundRelay"
                         app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent">
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switchAutoConnect"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-                </androidx.constraintlayout.widget.ConstraintLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Background Relay"
+                            android:textColor="@color/black"
+                            android:textSize="16sp" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginHorizontal="12dp"
-                    android:background="#EEEEEE" />
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="64dp"
-                    android:paddingHorizontal="12dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Background Relay"
-                        android:textColor="@color/black"
-                        android:textSize="16sp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Allow forwarding for other nodes"
+                            android:textColor="#757575"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchBackgroundRelay"
@@ -252,57 +219,171 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Power Section -->
         <TextView
-            android:id="@+id/tvPowerLabel"
+            android:id="@+id/tvDataLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
             android:layout_marginTop="24dp"
-            android:text="POWER"
+            android:text="DATA MANAGEMENT"
             android:textColor="#757575"
             android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/cardNetwork" />
+            app:layout_constraintTop_toBottomOf="@id/cardNetwork" />
 
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardPower"
+            android:id="@+id/cardData"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="8dp"
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="16dp"
-            app:layout_constraintTop_toBottomOf="@+id/tvPowerLabel"
+            app:cardElevation="1dp"
+            app:layout_constraintTop_toBottomOf="@id/tvDataLabel"
             app:strokeWidth="0dp">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:paddingHorizontal="20dp">
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="8dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Battery Saver Optimization"
-                    android:textColor="@color/black"
-                    android:textSize="16sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/rowClearLogs"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp">
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchBatterySaver"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Clear Logs"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@android:drawable/ic_menu_delete"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="#EEEEEE" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/rowClearDeliveredOutbox"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Clear Delivered Outbox"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@android:drawable/ic_menu_delete"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="#EEEEEE" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/rowClearPeers"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Clear Discovered Peers"
+                        android:textColor="@color/black"
+                        android:textSize="16sp"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@android:drawable/ic_menu_delete"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="#EEEEEE" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/rowResetAll"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Reset All Mesh Data"
+                        android:textColor="#D32F2F"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@android:drawable/ic_menu_delete"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#D32F2F" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- APP -->
         <TextView
             android:id="@+id/tvAppLabel"
             android:layout_width="wrap_content"
@@ -314,7 +395,7 @@
             android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/cardPower" />
+            app:layout_constraintTop_toBottomOf="@id/cardData" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardApp"
@@ -325,7 +406,7 @@
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="16dp"
             app:cardElevation="1dp"
-            app:layout_constraintTop_toBottomOf="@+id/tvAppLabel"
+            app:layout_constraintTop_toBottomOf="@id/tvAppLabel"
             app:strokeWidth="0dp">
 
             <LinearLayout
@@ -335,9 +416,46 @@
                 android:padding="8dp">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/rowSubscription"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Premium Subscription"
+                        android:textColor="#F57C00"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@android:drawable/btn_star"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#F57C00" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginHorizontal="12dp"
+                    android:background="#EEEEEE" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/rowAbout"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp">
 
                     <TextView
@@ -354,10 +472,10 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@android:drawable/ic_media_next"
-                        app:tint="#9E9E9E"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <View
@@ -370,6 +488,8 @@
                     android:id="@+id/rowPermissions"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp">
 
                     <TextView
@@ -386,15 +506,14 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@android:drawable/ic_media_next"
-                        app:tint="#9E9E9E"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- SUPPORT -->
         <TextView
             android:id="@+id/tvSupportLabel"
             android:layout_width="wrap_content"
@@ -406,7 +525,7 @@
             android:textSize="12sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/cardApp" />
+            app:layout_constraintTop_toBottomOf="@id/cardApp" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardSupport"
@@ -417,7 +536,7 @@
             app:cardBackgroundColor="@color/white"
             app:cardCornerRadius="16dp"
             app:cardElevation="1dp"
-            app:layout_constraintTop_toBottomOf="@+id/tvSupportLabel"
+            app:layout_constraintTop_toBottomOf="@id/tvSupportLabel"
             app:strokeWidth="0dp">
 
             <LinearLayout
@@ -430,6 +549,8 @@
                     android:id="@+id/rowHelp"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp">
 
                     <TextView
@@ -446,10 +567,10 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@android:drawable/ic_media_next"
-                        app:tint="#9E9E9E"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
                 <View
@@ -462,6 +583,8 @@
                     android:id="@+id/rowReport"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:paddingHorizontal="12dp">
 
                     <TextView
@@ -478,15 +601,14 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@android:drawable/ic_media_next"
-                        app:tint="#9E9E9E"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:tint="#9E9E9E" />
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Footer -->
         <TextView
             android:id="@+id/tvVersion"
             android:layout_width="wrap_content"
@@ -495,10 +617,10 @@
             android:text="Version 1.0.0 (Stable)"
             android:textColor="#B0BEC5"
             android:textSize="12sp"
-            app:layout_constraintTop_toBottomOf="@+id/cardSupport"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/cardSupport" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

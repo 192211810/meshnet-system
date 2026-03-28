@@ -34,7 +34,6 @@
             android:textSize="15sp"
             android:textStyle="bold" />
 
-        <!-- ✅ NEW: Status line -->
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"
@@ -52,6 +51,18 @@
             android:text="Just now"
             android:textColor="#6F82AA"
             android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="10dp"
+            android:text="Retry"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:visibility="gone"
+            app:backgroundTint="#1D2B46"
+            app:cornerRadius="12dp" />
 
     </LinearLayout>
 

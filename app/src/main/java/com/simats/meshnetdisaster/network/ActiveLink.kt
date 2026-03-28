@@ -1,8 +1,11 @@
 package com.simats.meshnetdisaster.network
 
 import android.content.Context
+import com.simats.meshnetdisaster.data.entity.MessageEntity
 import com.simats.meshnetdisaster.routing.MeshRouter
-import com.simats.meshnetdisaster.routing.RelayEnvelope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 object ActiveLink {
@@ -10,6 +13,9 @@ object ActiveLink {
     private var appContext: Context? = null
     private var connection: WifiConnectionManager? = null
     private var router: MeshRouter? = null
+    
+    private val _connectionState = MutableStateFlow(false)
+    val connectionState: StateFlow<Boolean> = _connectionState.asStateFlow()
 
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -21,29 +27,13 @@ object ActiveLink {
     ) {
         connection = connectionManager
         router = meshRouter
-
-        connectionManager.onLineReceived = { line ->
-            val r = router
-            if (r != null) {
-                AppScope.scope.launch {
-                    val ack = AckPacket.fromJsonLine(line)
-                    if (ack != null) {
-                        r.onAckReceived(ack)
-                    } else {
-                        val env = RelayEnvelope.fromJsonLine(line)
-                        if (env != null) {
-                            r.onEnvelopeReceived(env)
-                        }
-                    }
-                }
-            }
-        }
+        _connectionState.value = true
     }
 
     fun detach() {
-        connection?.onLineReceived = null
         connection = null
         router = null
+        _connectionState.value = false
     }
 
     fun isConnected(): Boolean = connection != null
@@ -52,6 +42,27 @@ object ActiveLink {
         val r = router ?: return
         AppScope.scope.launch {
             r.sendBroadcast(body)
+        }
+    }
+
+    fun sendDirect(body: String, receiverNodeId: String) {
+        val r = router ?: return
+        AppScope.scope.launch {
+            r.sendDirect(body, receiverNodeId)
+        }
+    }
+
+    fun sendSos(body: String) {
+        val r = router ?: return
+        AppScope.scope.launch {
+            r.sendBroadcast(body = body, type = "SOS")
+        }
+    }
+
+    fun retryMessage(message: MessageEntity) {
+        val r = router ?: return
+        AppScope.scope.launch {
+            r.retryExisting(message)
         }
     }
 }

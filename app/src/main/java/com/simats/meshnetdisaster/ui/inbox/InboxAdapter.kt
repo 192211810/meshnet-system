@@ -39,21 +39,29 @@ class InboxAdapter : ListAdapter<MessageEntity, InboxAdapter.VH>(DIFF) {
         private val tvTime: TextView = view.findViewById(R.id.tvTime)
 
         fun bind(m: MessageEntity, peers: Map<String, PeerEntity>) {
-
-            // Use peerMap to find the display name if available
+            val isSos = m.type.equals("SOS", ignoreCase = true)
             val displayName = peers[m.senderNodeId]?.displayName ?: m.senderNodeId
-            tvFrom.text = "From: $displayName"
 
-            tvBody.text = m.body
+            tvFrom.text = if (isSos) {
+                "🚨 SOS From: $displayName"
+            } else {
+                "From: $displayName"
+            }
+
+            tvBody.text = if (isSos) {
+                "EMERGENCY: ${m.body}"
+            } else {
+                m.body
+            }
 
             tvStatus.text = if (m.direction == "IN") {
-                "RECEIVED ✓"
+                if (isSos) "EMERGENCY RECEIVED ✓" else "RECEIVED ✓"
             } else {
                 when (m.status) {
-                    0 -> "QUEUED"
-                    1 -> "SENT ✓"
-                    2 -> "DELIVERED ✓✓"
-                    3 -> "FAILED ❌"
+                    0 -> if (isSos) "SOS QUEUED" else "QUEUED"
+                    1 -> if (isSos) "SOS SENT ✓" else "SENT ✓"
+                    2 -> if (isSos) "SOS DELIVERED ✓✓" else "DELIVERED ✓✓"
+                    3 -> if (isSos) "SOS FAILED ❌" else "FAILED ❌"
                     else -> "UNKNOWN"
                 }
             }
@@ -71,7 +79,7 @@ class InboxAdapter : ListAdapter<MessageEntity, InboxAdapter.VH>(DIFF) {
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<MessageEntity>() {
             override fun areItemsTheSame(oldItem: MessageEntity, newItem: MessageEntity): Boolean =
-                oldItem.id == newItem.id // Using database ID for stability
+                oldItem.id == newItem.id
 
             override fun areContentsTheSame(oldItem: MessageEntity, newItem: MessageEntity): Boolean =
                 oldItem == newItem

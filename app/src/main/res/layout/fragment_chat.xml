@@ -21,9 +21,9 @@
         android:layout_marginStart="8dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@android:drawable/ic_menu_revert"
-        app:layout_constraintBottom_toBottomOf="@+id/appBarBackground"
+        app:layout_constraintBottom_toBottomOf="@id/appBarBackground"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/appBarBackground"
+        app:layout_constraintTop_toTopOf="@id/appBarBackground"
         app:tint="@color/black" />
 
     <TextView
@@ -31,19 +31,36 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="sans-serif-medium"
-        android:text="Broadcast Channel"
+        android:text="Chat"
         android:textColor="@color/black"
         android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/appBarBackground"
+        app:layout_constraintBottom_toBottomOf="@id/appBarBackground"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/appBarBackground" />
+        app:layout_constraintTop_toTopOf="@id/appBarBackground" />
 
     <View
+        android:id="@+id/dividerTop"
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:background="#EEEEEE"
-        app:layout_constraintTop_toBottomOf="@+id/appBarBackground" />
+        app:layout_constraintTop_toBottomOf="@id/appBarBackground" />
+
+    <!-- Chat Mode / Target -->
+    <TextView
+        android:id="@+id/tvChatMode"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="16dp"
+        android:text="Mode: Broadcast"
+        android:textColor="#555555"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintTop_toBottomOf="@id/dividerTop"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Message List -->
     <androidx.recyclerview.widget.RecyclerView
@@ -52,8 +69,8 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:padding="16dp"
-        app:layout_constraintBottom_toTopOf="@+id/inputCard"
-        app:layout_constraintTop_toBottomOf="@+id/appBarBackground"
+        app:layout_constraintBottom_toTopOf="@id/inputCard"
+        app:layout_constraintTop_toBottomOf="@id/tvChatMode"
         tools:listitem="@android:layout/simple_list_item_1" />
 
     <!-- Input Bar -->
@@ -84,7 +101,7 @@
                 android:minHeight="48dp"
                 android:textSize="16sp"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@+id/btnSend"
+                app:layout_constraintEnd_toStartOf="@id/btnSend"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 

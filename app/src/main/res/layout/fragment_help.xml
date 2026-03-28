@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@android:color/white">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Help / FAQ"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="How to use MeshNet"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#444444" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="1. How do I connect devices?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Open the Devices screen, start discovery, and tap a discovered peer to connect. Once connected, both phones should reflect the active connection state."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="2. How do I send a normal message?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Use the Chat screen to send a broadcast chat message. This can be received by connected peers and may be relayed depending on network path availability."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="3. How do I send a direct message?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="From the Devices screen, long press a connected device to open the direct chat path and send a message specifically to that node."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="4. How does SOS work?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="SOS sends a high-priority emergency-style message through the active mesh runtime. Receiving devices show the SOS through the app’s notification flow."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="5. Why is a message shown as FAILED?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="If a device disconnects before acknowledgement is received, the outbox can mark the message as FAILED. You can retry it later using the retry option in Outbox."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="6. What does the Topology screen show?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="The Topology screen shows a logical graph of the mesh, including your node, connected peers, discovered peers, and node status. It is not a GPS map."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="7. What permissions are needed?"
+            android:textStyle="bold"
+            android:textSize="17sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Wi-Fi and nearby-device related permissions may be required depending on Android version, especially for discovery and peer connectivity."
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Troubleshooting"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:textColor="@android:color/black" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="• Make sure Wi-Fi is enabled on both devices&#10;• Stay within Wi-Fi Direct communication range&#10;• Re-run discovery if a peer does not appear&#10;• Disconnect and reconnect if status becomes stale&#10;• Use Outbox retry if a send fails"
+            android:textSize="15sp"
+            android:lineSpacingExtra="4dp"
+            android:textColor="#333333" />
+
+    </LinearLayout>
+
+</androidx.core.widget.NestedScrollView>

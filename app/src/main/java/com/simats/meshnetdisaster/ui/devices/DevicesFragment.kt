@@ -1,8 +1,8 @@
 package com.simats.meshnetdisaster.ui.devices
 
+import android.content.Context
 import android.content.IntentFilter
 import android.net.wifi.p2p.WifiP2pDevice
-import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Bundle
 import android.view.View
@@ -21,21 +21,13 @@ import com.simats.meshnetdisaster.data.entity.PeerEntity
 import com.simats.meshnetdisaster.data.repo.LogRepository
 import com.simats.meshnetdisaster.data.repo.MessageRepository
 import com.simats.meshnetdisaster.data.repo.PeerRepository
-import com.simats.meshnetdisaster.network.AckPacket
 import com.simats.meshnetdisaster.network.ActiveLink
 import com.simats.meshnetdisaster.network.AppScope
-import com.simats.meshnetdisaster.network.ChatPacket
-import com.simats.meshnetdisaster.network.HelloMessage
-import com.simats.meshnetdisaster.network.NodeIdProvider
-import com.simats.meshnetdisaster.network.WifiConnectionManager
+import com.simats.meshnetdisaster.network.MeshRuntimeManager
 import com.simats.meshnetdisaster.network.WifiDirectBroadcastReceiver
 import com.simats.meshnetdisaster.network.WifiDirectManager
 import com.simats.meshnetdisaster.network.permissions.WifiDirectPermissions
-import com.simats.meshnetdisaster.routing.MeshRouter
-import com.simats.meshnetdisaster.routing.RelayEnvelope
-import com.simats.meshnetdisaster.routing.SeenMessageStore
 import com.simats.meshnetdisaster.ui.topology.TopologyAdapter
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -45,17 +37,15 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
     private lateinit var msgRepo: MessageRepository
     private lateinit var logRepo: LogRepository
 
-    private val adapter = TopologyAdapter { peer -> onPeerTapped(peer) }
+    private val adapter = TopologyAdapter(
+        onPeerClick = { peer -> onPeerTapped(peer) },
+        onPeerLongClick = { peer -> onPeerLongPressed(peer) }
+    )
 
     private lateinit var wifiDirectManager: WifiDirectManager
     private var receiver: WifiDirectBroadcastReceiver? = null
-
-    private lateinit var connectionManager: WifiConnectionManager
-    private lateinit var meshRouter: MeshRouter
-    private val seenStore = SeenMessageStore()
-
-    private lateinit var myNodeId: String
-    private lateinit var myName: String
+    private var manualDisconnectRequested = false
+    private var currentPeers: List<PeerEntity> = emptyList()
 
     private val intentFilter = IntentFilter().apply {
         addAction(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
@@ -63,95 +53,64 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
         addAction(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION)
     }
 
-    private var pendingConnectDeviceId: String? = null
+    private var pendingScannerAction: (() -> Unit)? = null
 
     private val wifiPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { result ->
         val granted = result.values.all { it }
-        Toast.makeText(
-            requireContext(),
-            if (granted) "Permission granted ✅" else "Permission denied ❌",
-            Toast.LENGTH_SHORT
-        ).show()
+        if (granted) {
+            if (pendingScannerAction != null) {
+                android.util.Log.d("DevicesFragment", "Wi-Fi Direct permissions granted, starting discovery")
+            }
+            Toast.makeText(requireContext(), "Permission granted ✅", Toast.LENGTH_SHORT).show()
+            pendingScannerAction?.invoke()
+        } else {
+            android.util.Log.e("DevicesFragment", "Wi-Fi Direct permissions denied")
+            Toast.makeText(requireContext(), "Permission denied ❌", Toast.LENGTH_SHORT).show()
+        }
+        pendingScannerAction = null
+    }
+
+    private fun checkPermissionsAndDiscover(action: () -> Unit) {
+        val perms = mutableListOf(
+            android.Manifest.permission.ACCESS_FINE_LOCATION,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            perms.add(android.Manifest.permission.NEARBY_WIFI_DEVICES)
+        }
+        
+        val requiredPerms = perms.toTypedArray()
+        val allGranted = requiredPerms.all {
+            androidx.core.content.ContextCompat.checkSelfPermission(requireContext(), it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+
+        if (allGranted) {
+            android.util.Log.d("DevicesFragment", "Wi-Fi Direct permissions already granted")
+            action()
+        } else {
+            android.util.Log.d("DevicesFragment", "Requesting Wi-Fi Direct permissions")
+            pendingScannerAction = action
+            wifiPermLauncher.launch(requiredPerms)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
         ActiveLink.init(requireContext())
+        MeshRuntimeManager.init(requireContext())
 
         val db = DatabaseProvider.get(requireContext())
         peerRepo = PeerRepository(db.peerDao())
         msgRepo = MessageRepository(db.messageDao())
         logRepo = LogRepository(db.logDao())
 
-        myNodeId = NodeIdProvider.getOrCreate(requireContext())
-        myName = "User-${android.os.Build.MODEL.take(10)}"
-
-        connectionManager = WifiConnectionManager(AppScope.scope)
-
-        meshRouter = MeshRouter(
-            myNodeId = myNodeId,
-            msgRepo = msgRepo,
-            logRepo = logRepo,
-            link = connectionManager,
-            seen = seenStore
-        )
-
-        connectionManager.onState = onState@{ state ->
-            if (!isAdded) return@onState
-
-            when (state) {
-                is WifiConnectionManager.State.Listening -> {
-                    Toast.makeText(requireContext(), "Socket server listening", Toast.LENGTH_SHORT).show()
-                    AppScope.scope.launch {
-                        logRepo.add("INFO", "SOCKET", "Server listening on current link")
-                    }
-                }
-
-                is WifiConnectionManager.State.Connecting -> {
-                    Toast.makeText(requireContext(), "Socket connecting…", Toast.LENGTH_SHORT).show()
-                    AppScope.scope.launch {
-                        logRepo.add("INFO", "SOCKET", "Connecting to ${state.host}:${state.port}")
-                    }
-                }
-
-                is WifiConnectionManager.State.Connected -> {
-                    Toast.makeText(requireContext(), "Socket connected ✅", Toast.LENGTH_SHORT).show()
-
-                    AppScope.scope.launch {
-                        logRepo.add("INFO", "SOCKET", "Connected peer=${state.peerHost}:${state.port}")
-                    }
-
-                    ActiveLink.attach(connectionManager, meshRouter)
-
-                    connectionManager.sendLine(myHelloJson())
-
-                    AppScope.scope.launch {
-                        logRepo.add("INFO", "HELLO", "HELLO sent name=$myName node=${myNodeId.take(8)}")
-                        meshRouter.onConnectedSync()
-                    }
-                }
-
-                is WifiConnectionManager.State.Error -> {
-                    Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show()
-                    AppScope.scope.launch {
-                        logRepo.add("ERROR", "SOCKET", state.message)
-                    }
-                }
-
-                else -> {}
-            }
-        }
-
-        connectionManager.onLineReceived = { line ->
-            handleIncomingLine(line)
-        }
-
         val btnBack = view.findViewById<ImageButton>(R.id.btnBack)
         val btnScan = view.findViewById<MaterialButton>(R.id.btnScan)
         val btnDisconnect = view.findViewById<MaterialButton>(R.id.btnDisconnect)
+        val btnSendSos = view.findViewById<MaterialButton>(R.id.btnSendSos)
         val rv = view.findViewById<RecyclerView>(R.id.rvDevices)
 
         rv.layoutManager = LinearLayoutManager(requireContext())
@@ -159,8 +118,23 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
 
         btnBack.setOnClickListener { findNavController().navigateUp() }
 
+        btnSendSos.setOnClickListener {
+            if (!ActiveLink.isConnected()) {
+                Toast.makeText(requireContext(), "Connect to a peer before sending SOS", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            MeshRuntimeManager.sendSosFromAnywhere()
+            Toast.makeText(requireContext(), "SOS sent through active mesh link", Toast.LENGTH_SHORT).show()
+
+            AppScope.scope.launch {
+                logRepo.add("WARN", "SOS", "Manual SOS triggered from Devices screen")
+            }
+        }
+
         lifecycleScope.launch {
             peerRepo.observePeers().collectLatest { peers ->
+                currentPeers = peers
                 adapter.submitList(peers)
             }
         }
@@ -169,7 +143,9 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
             context = requireContext().applicationContext,
             onPeersChanged = { devices -> savePeersToRoom(devices) },
             onP2pStateChanged = { enabled ->
-                if (!enabled) Toast.makeText(requireContext(), "Wi-Fi Direct OFF", Toast.LENGTH_SHORT).show()
+                if (!enabled) {
+                    Toast.makeText(requireContext(), "Wi-Fi Direct OFF", Toast.LENGTH_SHORT).show()
+                }
                 AppScope.scope.launch {
                     logRepo.add(
                         if (enabled) "INFO" else "WARN",
@@ -178,29 +154,41 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
                     )
                 }
             },
-            onConnectionInfo = { info -> handleConnectionInfo(info) },
+            onConnectionInfo = { info ->
+                MeshRuntimeManager.handleConnectionInfo(info)
+                Toast.makeText(requireContext(), "Wi-Fi Direct group formed ✅", Toast.LENGTH_SHORT).show()
+                android.util.Log.i("DevicesFragment", "Uploading peers after connection state change")
+                wifiDirectManager.requestPeers()
+            },
             onDisconnected = {
-                ActiveLink.detach()
-                connectionManager.stop()
-
-                AppScope.scope.launch {
-                    logRepo.add("WARN", "WIFIDIRECT", "Disconnected from current group")
+                MeshRuntimeManager.handleDisconnected()
+                lifecycleScope.launch {
+                    peerRepo.clearConnectedFlags()
                 }
 
-                Toast.makeText(requireContext(), "Disconnected", Toast.LENGTH_SHORT).show()
+                if (manualDisconnectRequested) {
+                    Toast.makeText(requireContext(), "Disconnected", Toast.LENGTH_SHORT).show()
+                    manualDisconnectRequested = false
+                }
+
+                AppScope.scope.launch {
+                    logRepo.add("INFO", "WIFIDIRECT", "Connection state changed to disconnected")
+                }
+                
+                android.util.Log.i("DevicesFragment", "Uploading peers after connection state change")
+                wifiDirectManager.requestPeers()
             }
         )
 
         receiver = WifiDirectBroadcastReceiver(wifiDirectManager)
 
         btnScan.setOnClickListener {
-            val ok = WifiDirectPermissions.ensure(requireContext(), wifiPermLauncher)
-            if (!ok) return@setOnClickListener
-
-            wifiDirectManager.startDiscovery { _, msg ->
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
-                AppScope.scope.launch {
-                    logRepo.add("INFO", "DISCOVERY", msg)
+            checkPermissionsAndDiscover {
+                wifiDirectManager.startDiscovery { _, msg ->
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                    AppScope.scope.launch {
+                        logRepo.add("INFO", "DISCOVERY", msg)
+                    }
                 }
             }
         }
@@ -209,21 +197,26 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
             val ok = WifiDirectPermissions.ensure(requireContext(), wifiPermLauncher)
             if (!ok) return@setOnClickListener
 
-            ActiveLink.detach()
-            connectionManager.stop()
+            manualDisconnectRequested = true
 
             AppScope.scope.launch {
                 logRepo.add("WARN", "WIFIDIRECT", "Manual disconnect requested")
             }
 
-            wifiDirectManager.disconnect { _, msg ->
-                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+            wifiDirectManager.disconnect { success, msg ->
                 AppScope.scope.launch {
-                    logRepo.add("INFO", "WIFIDIRECT", msg)
+                    logRepo.add(
+                        if (success) "INFO" else "WARN",
+                        "WIFIDIRECT",
+                        msg
+                    )
+                }
+
+                if (!success) {
+                    manualDisconnectRequested = false
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
                 }
             }
-
-            lifecycleScope.launch { peerRepo.clearAll() }
         }
     }
 
@@ -235,7 +228,8 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
                 AppScope.scope.launch {
                     logRepo.add("DEBUG", "RECEIVER", "Wi-Fi Direct receiver registered")
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -247,7 +241,8 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
                 AppScope.scope.launch {
                     logRepo.add("DEBUG", "RECEIVER", "Wi-Fi Direct receiver unregistered")
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -260,10 +255,14 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
             return
         }
 
-        pendingConnectDeviceId = peer.deviceId
+        MeshRuntimeManager.setPendingConnectDeviceId(peer.deviceId)
 
         AppScope.scope.launch {
-            logRepo.add("INFO", "CONNECT", "Connect requested device=${peer.deviceId.takeLast(6)} name=${peer.displayName}")
+            logRepo.add(
+                "INFO",
+                "CONNECT",
+                "Connect requested device=${peer.deviceId.takeLast(6)} name=${peer.displayName}"
+            )
         }
 
         wifiDirectManager.connect(peer.deviceId) { _, msg ->
@@ -274,99 +273,23 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
         }
     }
 
-    private fun handleConnectionInfo(info: WifiP2pInfo) {
-        val port = 8988
-
-        AppScope.scope.launch {
-            logRepo.add(
-                "INFO",
-                "GROUP",
-                "Group formed. isGO=${info.isGroupOwner} address=${info.groupOwnerAddress?.hostAddress}"
-            )
-        }
-
-        if (info.isGroupOwner) {
-            connectionManager.startAsGroupOwner(port)
-        } else {
-            val goAddr = info.groupOwnerAddress
-            if (goAddr != null) {
-                viewLifecycleOwner.lifecycleScope.launch {
-                    delay(1000)
-                    connectionManager.startAsClient(goAddr, port)
-                }
-            } else {
-                Toast.makeText(requireContext(), "No GroupOwner address", Toast.LENGTH_SHORT).show()
-                AppScope.scope.launch {
-                    logRepo.add("ERROR", "GROUP", "No GroupOwner address")
-                }
-            }
-        }
-
-        Toast.makeText(requireContext(), "Wi-Fi Direct group formed ✅", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun handleIncomingLine(line: String) {
-
-        val ack = AckPacket.fromJsonLine(line)
-        if (ack != null) {
-            AppScope.scope.launch {
-                msgRepo.markDelivered(ack.messageId)
-                logRepo.add("INFO", "ACK", "ACK received for msg=${ack.messageId}")
-            }
+    private fun onPeerLongPressed(peer: PeerEntity) {
+        if (!peer.isConnected) {
+            Toast.makeText(requireContext(), "Connect to the peer first", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val hello = HelloMessage.fromJsonLine(line)
-        if (hello != null) {
-            val deviceId = pendingConnectDeviceId
-            if (deviceId != null) {
-                AppScope.scope.launch {
-                    peerRepo.upsert(
-                        PeerEntity(
-                            deviceId = deviceId,
-                            displayName = hello.name,
-                            role = hello.role,
-                            isConnected = true,
-                            lastSeenAt = System.currentTimeMillis()
-                        )
-                    )
-                    logRepo.add(
-                        "INFO",
-                        "HELLO",
-                        "HELLO received from name=${hello.name} node=${hello.deviceId.take(8)} mappedDevice=${deviceId.takeLast(6)}"
-                    )
-                }
-            }
+        if (peer.nodeId.isNullOrBlank()) {
+            Toast.makeText(requireContext(), "Peer node ID not available yet", Toast.LENGTH_SHORT).show()
             return
         }
 
-        val env = RelayEnvelope.fromJsonLine(line)
-        if (env != null) {
-            AppScope.scope.launch {
-                logRepo.add(
-                    "INFO",
-                    "ENVELOPE",
-                    "Envelope line received msg=${env.messageId} ttl=${env.ttl} hop=${env.hopCount}"
-                )
-                meshRouter.onEnvelopeReceived(env)
-            }
-            return
+        val bundle = Bundle().apply {
+            putString("targetNodeId", peer.nodeId)
+            putString("targetName", peer.displayName)
         }
 
-        val oldChat = ChatPacket.fromJsonLine(line)
-        if (oldChat != null) {
-            AppScope.scope.launch {
-                logRepo.add("WARN", "LEGACY", "Old ChatPacket received msg=${oldChat.messageId}")
-            }
-        }
-    }
-
-    private fun myHelloJson(): String {
-        return HelloMessage(
-            deviceId = myNodeId,
-            name = myName,
-            role = "Civilian"
-        ).toJsonLine()
+        findNavController().navigate(R.id.action_devicesFragment_to_chatFragment, bundle)
     }
 
     private fun savePeersToRoom(devices: List<WifiP2pDevice>) {
@@ -374,14 +297,23 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
             val now = System.currentTimeMillis()
 
             val peers = devices.map { device ->
+                val existing = currentPeers.find { it.deviceId == device.deviceAddress }
+                
                 val niceName = device.deviceName?.takeIf { it.isNotBlank() }
+                    ?: existing?.displayName
                     ?: "Peer-${device.deviceAddress.takeLast(4)}"
+
+                val isConnected = device.status == WifiP2pDevice.CONNECTED
+                val role = if (device.isGroupOwner) "Group Owner"
+                           else if (isConnected) "Client"
+                           else existing?.role ?: "Unknown"
 
                 PeerEntity(
                     deviceId = device.deviceAddress,
+                    nodeId = existing?.nodeId,
                     displayName = niceName,
-                    role = "Civilian",
-                    isConnected = false,
+                    role = role,
+                    isConnected = isConnected,
                     lastSeenAt = now
                 )
             }
@@ -390,7 +322,35 @@ class DevicesFragment : Fragment(R.layout.fragment_devices) {
 
             AppScope.scope.launch {
                 logRepo.add("DEBUG", "DISCOVERY", "Peers updated count=${peers.size}")
+                
+                val bridgePeers = peers.map {
+                    val existing = currentPeers.find { pe -> pe.deviceId == it.deviceId }
+                    val wasConnected = existing?.isConnected == true
+                    
+                    if (!wasConnected && it.isConnected) {
+                        android.util.Log.i("DevicesFragment", "Connected peer synced to backend")
+                    } else if (wasConnected && !it.isConnected) {
+                        android.util.Log.i("DevicesFragment", "Disconnected peer synced to backend")
+                    }
+
+                    com.simats.meshnetdisaster.network.BridgePeer(
+                        deviceId = it.deviceId,
+                        nodeId = it.nodeId,
+                        displayName = it.displayName,
+                        role = it.role,
+                        isConnected = it.isConnected,
+                        lastSeenAt = it.lastSeenAt
+                    )
+                }
+                
+                val success = com.simats.meshnetdisaster.network.BackendBridgeClient.uploadPeers(bridgePeers)
+                if (success) {
+                    android.util.Log.d("DevicesFragment", "Uploaded peers to backend bridge")
+                } else {
+                    android.util.Log.e("DevicesFragment", "Failed to upload peers to backend bridge")
+                }
             }
         }
     }
 }
+

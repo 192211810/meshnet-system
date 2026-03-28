@@ -10,6 +10,7 @@ class WifiDirectBroadcastReceiver(
     private val wifiDirectManager: WifiDirectManager
 ) : BroadcastReceiver() {
 
+    @Suppress("DEPRECATION")
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
 
@@ -25,7 +26,8 @@ class WifiDirectBroadcastReceiver(
             }
 
             WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION -> {
-                val networkInfo = intent.getParcelableExtra<NetworkInfo>(WifiP2pManager.EXTRA_NETWORK_INFO)
+                val networkInfo =
+                    intent.getParcelableExtra<NetworkInfo>(WifiP2pManager.EXTRA_NETWORK_INFO)
                 wifiDirectManager.handleConnectionChanged(networkInfo)
             }
         }

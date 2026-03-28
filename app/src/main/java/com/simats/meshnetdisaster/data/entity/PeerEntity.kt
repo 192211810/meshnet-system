@@ -6,7 +6,9 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "peers")
 data class PeerEntity(
     @PrimaryKey
-    val deviceId: String,   // Wi-Fi Direct deviceAddress or generated node ID
+    val deviceId: String,   // Wi-Fi Direct deviceAddress
+
+    val nodeId: String? = null,  // app-level logical node id from HELLO
 
     val displayName: String = "Unknown",
     val role: String = "Civilian",

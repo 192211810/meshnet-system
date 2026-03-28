@@ -23,10 +23,20 @@ interface PeerDao {
     fun observeConnectedCount(): Flow<Int>
 
     @Query("UPDATE peers SET isConnected = :connected, lastSeenAt = :lastSeen WHERE deviceId = :deviceId")
-    suspend fun setConnected(deviceId: String, connected: Boolean, lastSeen: Long = System.currentTimeMillis())
+    suspend fun setConnected(
+        deviceId: String,
+        connected: Boolean,
+        lastSeen: Long = System.currentTimeMillis()
+    )
+
+    @Query("UPDATE peers SET isConnected = 0")
+    suspend fun clearConnectedFlags()
 
     @Query("UPDATE peers SET lastSeenAt = :lastSeen WHERE deviceId = :deviceId")
     suspend fun touch(deviceId: String, lastSeen: Long = System.currentTimeMillis())
+
+    @Query("SELECT * FROM peers ORDER BY lastSeenAt DESC LIMIT 1")
+    suspend fun getLatestPeer(): PeerEntity?
 
     @Query("DELETE FROM peers")
     suspend fun clearAll()

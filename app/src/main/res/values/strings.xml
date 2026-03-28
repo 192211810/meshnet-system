@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">MeshNetDisaster</string>
+    <string name="settings_node_id_format">Node: %1$s</string>
+    <string name="about_title">About MeshNet</string>
+    <string name="about_subtitle">Mesh Network Disaster Communication System</string>
+    <string name="about_intro">MeshNet is an offline communication app designed for emergency and disaster scenarios where internet or mobile network access may not be available. It uses Wi-Fi Direct and a custom relay-based messaging layer to support device discovery, peer communication, and message forwarding between nearby phones.</string>
+
+    <string name="about_core_features_title">Core Features</string>
+    <string name="about_core_features_body">• Peer discovery using Wi-Fi Direct&#10;• One-to-one and broadcast messaging&#10;• SOS messaging&#10;• Direct chat path selection&#10;• Room database for message, peer, and log storage&#10;• Outbox retry and failure handling&#10;• Logical topology visualization&#10;• Mesh-style relay/store-and-forward behavior</string>
+
+    <string name="about_technical_stack_title">Technical Stack</string>
+    <string name="about_technical_stack_body">• Android + Kotlin&#10;• Room Database&#10;• Wi-Fi Direct&#10;• Custom socket communication layer&#10;• App-level mesh runtime manager&#10;• Custom relay envelope and ACK handling</string>
+
+    <string name="about_limitations_title">Limitations</string>
+    <string name="about_limitations_body">This app currently works over nearby device connectivity using Wi-Fi Direct. It is intended as a prototype academic system for offline disaster communication and logical mesh routing demonstration. It is not a replacement for official emergency infrastructure.</string>
+
+    <string name="about_version">Version 1.0</string>
 </resources>

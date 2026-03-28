@@ -10,6 +10,7 @@ import android.net.wifi.p2p.WifiP2pDeviceList
 import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
+import android.os.Handler
 import android.os.Looper
 
 class WifiDirectManager(
@@ -25,9 +26,11 @@ class WifiDirectManager(
     private val channel: WifiP2pManager.Channel =
         manager.initialize(context, Looper.getMainLooper()) { }
 
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var disconnectRetryInProgress = false
+
     private fun buildConfig(deviceAddress: String): WifiP2pConfig {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Android 13+ prefers Builder + MacAddress
             WifiP2pConfig.Builder()
                 .setDeviceAddress(MacAddress.fromString(deviceAddress))
                 .build()
@@ -47,7 +50,7 @@ class WifiDirectManager(
                 override fun onSuccess() = onResult(true, "Discovery started ✅")
                 override fun onFailure(reason: Int) = onResult(false, "Discovery failed ❌ reason=$reason")
             })
-        } catch (se: SecurityException) {
+        } catch (_: SecurityException) {
             onResult(false, "Missing permission ❌")
         }
     }
@@ -73,9 +76,9 @@ class WifiDirectManager(
                 override fun onSuccess() = onResult(true, "Connecting… ✅")
                 override fun onFailure(reason: Int) = onResult(false, "Connect failed ❌ reason=$reason")
             })
-        } catch (se: SecurityException) {
+        } catch (_: SecurityException) {
             onResult(false, "Missing permission ❌")
-        } catch (e: IllegalArgumentException) {
+        } catch (_: IllegalArgumentException) {
             onResult(false, "Bad address ❌")
         }
     }
@@ -83,20 +86,74 @@ class WifiDirectManager(
     @SuppressLint("MissingPermission")
     fun disconnect(onResult: (success: Boolean, msg: String) -> Unit) {
         try {
-            manager.removeGroup(channel, object : WifiP2pManager.ActionListener {
-                override fun onSuccess() = onResult(true, "Disconnected ✅")
-                override fun onFailure(reason: Int) = onResult(false, "Disconnect failed ❌ reason=$reason")
-            })
-        } catch (se: SecurityException) {
+            manager.requestGroupInfo(channel) { group ->
+                if (group != null) {
+                    removeGroupWithRetry(onResult)
+                } else {
+                    cancelPendingConnection(onResult)
+                }
+            }
+        } catch (_: SecurityException) {
             onResult(false, "Missing permission ❌")
         }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun removeGroupWithRetry(onResult: (success: Boolean, msg: String) -> Unit) {
+        manager.removeGroup(channel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() {
+                disconnectRetryInProgress = false
+                onResult(true, "Disconnected ✅")
+            }
+
+            override fun onFailure(reason: Int) {
+                if (reason == WifiP2pManager.BUSY && !disconnectRetryInProgress) {
+                    disconnectRetryInProgress = true
+                    mainHandler.postDelayed({
+                        manager.removeGroup(channel, object : WifiP2pManager.ActionListener {
+                            override fun onSuccess() {
+                                disconnectRetryInProgress = false
+                                onResult(true, "Disconnected ✅")
+                            }
+
+                            override fun onFailure(reason2: Int) {
+                                disconnectRetryInProgress = false
+                                onResult(false, "Disconnect failed ❌ reason=$reason2")
+                            }
+                        })
+                    }, 800)
+                } else {
+                    disconnectRetryInProgress = false
+                    onResult(false, "Disconnect failed ❌ reason=$reason")
+                }
+            }
+        })
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun cancelPendingConnection(onResult: (success: Boolean, msg: String) -> Unit) {
+        manager.cancelConnect(channel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() {
+                disconnectRetryInProgress = false
+                onResult(true, "Pending connection cancelled ✅")
+            }
+
+            override fun onFailure(reason: Int) {
+                disconnectRetryInProgress = false
+                onResult(false, "Disconnect failed ❌ reason=$reason")
+            }
+        })
     }
 
     @SuppressLint("MissingPermission")
     fun requestConnectionInfo() {
         try {
             manager.requestConnectionInfo(channel) { info ->
-                if (info != null && info.groupFormed) onConnectionInfo(info) else onDisconnected()
+                if (info != null && info.groupFormed) {
+                    onConnectionInfo(info)
+                } else {
+                    onDisconnected()
+                }
             }
         } catch (_: SecurityException) {
             onDisconnected()
@@ -111,7 +168,12 @@ class WifiDirectManager(
         requestPeers()
     }
 
+    @Suppress("DEPRECATION")
     fun handleConnectionChanged(networkInfo: NetworkInfo?) {
-        if (networkInfo?.isConnected == true) requestConnectionInfo() else onDisconnected()
+        if (networkInfo?.isConnected == true) {
+            requestConnectionInfo()
+        } else {
+            onDisconnected()
+        }
     }
 }

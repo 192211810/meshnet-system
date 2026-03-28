@@ -29,7 +29,6 @@ interface MessageDao {
         updatedAt: Long = System.currentTimeMillis()
     )
 
-    // ✅ ACK should update only the OUT copy
     @Query(
         """
         UPDATE messages
@@ -47,6 +46,44 @@ interface MessageDao {
 
     @Query("SELECT * FROM messages WHERE direction = 'OUT' AND status IN (0,1) ORDER BY createdAt ASC")
     suspend fun getPendingOutbox(): List<MessageEntity>
+
+    @Query("SELECT COUNT(*) FROM messages WHERE direction = 'OUT' AND status IN (0,1)")
+    fun observePendingCount(): Flow<Int>
+
+    @Query("SELECT MAX(updatedAt) FROM messages")
+    fun observeLatestActivityTime(): Flow<Long?>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM messages
+        WHERE direction = 'OUT'
+          AND hopCount > 0
+          AND createdAt >= :startOfDayMillis
+        """
+    )
+    fun observeRelayedTodayCount(startOfDayMillis: Long): Flow<Int>
+
+    @Query(
+        """
+        UPDATE messages
+        SET status = 3,
+            updatedAt = :updatedAt
+        WHERE direction = 'OUT'
+          AND status = 1
+        """
+    )
+    suspend fun markAllSentOutAsFailed(
+        updatedAt: Long = System.currentTimeMillis()
+    )
+
+    @Query(
+        """
+        DELETE FROM messages
+        WHERE direction = 'OUT'
+          AND status = 2
+        """
+    )
+    suspend fun clearDeliveredOutbox()
 
     @Query("DELETE FROM messages")
     suspend fun clearAll()

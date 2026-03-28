@@ -11,7 +11,7 @@ import com.simats.meshnetdisaster.data.entity.PeerEntity
 
 @Database(
     entities = [MessageEntity::class, PeerEntity::class, LogEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {

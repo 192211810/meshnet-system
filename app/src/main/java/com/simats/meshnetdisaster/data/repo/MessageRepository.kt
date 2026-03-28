@@ -17,6 +17,15 @@ class MessageRepository(
     fun observeOutbox(): Flow<List<MessageEntity>> =
         messageDao.observeOutbox()
 
+    fun observePendingCount(): Flow<Int> =
+        messageDao.observePendingCount()
+
+    fun observeLatestActivityTime(): Flow<Long?> =
+        messageDao.observeLatestActivityTime()
+
+    fun observeRelayedTodayCount(startOfDayMillis: Long): Flow<Int> =
+        messageDao.observeRelayedTodayCount(startOfDayMillis)
+
     suspend fun getPendingOutbox(): List<MessageEntity> =
         messageDao.getPendingOutbox()
 
@@ -42,6 +51,12 @@ class MessageRepository(
             newStatus = 2
         )
     }
+
+    suspend fun markAllSentOutAsFailed() =
+        messageDao.markAllSentOutAsFailed()
+
+    suspend fun clearDeliveredOutbox() =
+        messageDao.clearDeliveredOutbox()
 
     suspend fun clearAll() =
         messageDao.clearAll()
